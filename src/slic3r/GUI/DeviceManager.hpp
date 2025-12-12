@@ -16,6 +16,7 @@
 #include "boost/bimap/bimap.hpp"
 #include "libslic3r/calib.hpp"
 #include "libslic3r/Utils.hpp"
+#include "libslic3r/Point.hpp"
 
 #include "DeviceCore/DevDefs.h"
 #include "DeviceCore/DevConfigUtil.h"
@@ -377,6 +378,9 @@ public:
     void clear_version_info();
     void store_version_info(const DevFirmwareVersionInfo& info);
 
+    std::optional<Vec3d> get_nozzle_position() const { return m_nozzle_position; }
+    void set_nozzle_position(const Vec3d& position) { m_nozzle_position = position; }
+
     /* printing */
     std::string print_type;
     //float   nozzle { 0.0f };        // default is 0.0f as initial value
@@ -390,6 +394,7 @@ public:
     int     mc_left_time;           /* left time in seconds */
     int     last_mc_print_stage;
     int     m_home_flag = 0;
+    std::optional<Vec3d> m_nozzle_position;
     int     hw_switch_state;
     bool    is_system_printing();
 

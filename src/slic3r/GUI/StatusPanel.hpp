@@ -510,6 +510,8 @@ protected:
     Button *        m_bpButton_e_10;
     Button *        m_bpButton_e_down_10;
     ExtruderSwithingStatus *m_extruder_switching_status;
+    Label *         m_nozzle_position_label{nullptr};
+    wxStaticText *  m_nozzle_position_value{nullptr};
 
     wxPanel *       m_temp_temp_line;
     wxPanel *       m_temp_extruder_line;
@@ -597,6 +599,7 @@ public:
     wxBoxSizer *create_temp_control(wxWindow *parent);
     wxBoxSizer *create_misc_control(wxWindow *parent);
     wxBoxSizer *create_axis_control(wxWindow *parent);
+    wxBoxSizer *create_nozzle_position(wxWindow *parent);
     wxPanel *create_bed_control(wxWindow *parent);
     wxBoxSizer *create_extruder_control(wxWindow *parent);
 
@@ -766,6 +769,7 @@ protected:
     void update_sdcard_subtask(MachineObject *obj);
     void update_temp_ctrl(MachineObject *obj);
     void update_misc_ctrl(MachineObject *obj);
+    void update_nozzle_position(MachineObject *obj);
     void update_ams(MachineObject* obj);
     void update_filament_loading_panel(MachineObject* obj);
 

@@ -1713,11 +1713,13 @@ wxBoxSizer *StatusBasePanel::create_temp_axis_group(wxWindow *parent)
 
     auto m_axis_sizer = create_axis_control(box);
     auto bedPanel = create_bed_control(box);
+    auto nozzle_position_sizer = create_nozzle_position(box);
 
     wxBoxSizer *extruder_sizer = create_extruder_control(box);
     wxBoxSizer* axis_and_bed_control_sizer = new wxBoxSizer(wxVERTICAL);
     axis_and_bed_control_sizer->Add(m_axis_sizer, 0, wxEXPAND | wxALL, 0);
     axis_and_bed_control_sizer->Add(bedPanel, 0, wxALIGN_CENTER, 0);
+    axis_and_bed_control_sizer->Add(nozzle_position_sizer, 0, wxALIGN_CENTER | wxTOP, FromDIP(8));
 
     content_sizer->Add(m_temp_ctrl, 0, wxEXPAND | wxALL, FromDIP(5));
     content_sizer->Add(m_temp_temp_line, 0, wxEXPAND, 1);
@@ -1943,6 +1945,25 @@ wxBoxSizer *StatusBasePanel::create_axis_control(wxWindow *parent)
     sizer->AddStretchSpacer();
     sizer->Add(m_bpButton_xy, 0, wxALIGN_CENTER | wxALL, 0);
     sizer->AddStretchSpacer();
+    return sizer;
+}
+
+wxBoxSizer *StatusBasePanel::create_nozzle_position(wxWindow *parent)
+{
+    auto sizer = new wxBoxSizer(wxVERTICAL);
+
+    m_nozzle_position_label = new Label(parent, _L("Nozzle position"));
+    m_nozzle_position_label->SetFont(::Label::Body_12);
+    m_nozzle_position_label->SetForegroundColour(TEXT_LIGHT_FONT_COL);
+
+    m_nozzle_position_value = new wxStaticText(parent, wxID_ANY,
+        wxString::Format("X: %s  Y: %s  Z: %s", NA_STR, NA_STR, NA_STR));
+    m_nozzle_position_value->SetFont(::Label::Body_12);
+    m_nozzle_position_value->SetForegroundColour(NORMAL_TEXT_COL);
+
+    sizer->Add(m_nozzle_position_label, 0, wxALIGN_CENTER | wxBOTTOM, FromDIP(2));
+    sizer->Add(m_nozzle_position_value, 0, wxALIGN_CENTER);
+
     return sizer;
 }
 
@@ -2841,6 +2862,7 @@ void StatusPanel::update(MachineObject *obj)
 
     update_temp_ctrl(obj);
     update_misc_ctrl(obj);
+    update_nozzle_position(obj);
 
     update_ams(obj);
     update_cali(obj);
@@ -3312,6 +3334,23 @@ void StatusPanel::update_misc_ctrl(MachineObject *obj)
             wxString text_speed = wxString::Format("%d%%", obj->printing_speed_mag);
             m_switch_speed->SetLabels(text_speed, text_speed);
     }
+}
+
+void StatusPanel::update_nozzle_position(MachineObject *obj)
+{
+    if (!m_nozzle_position_value)
+        return;
+
+    wxString pos_text = wxString::Format("X: %s  Y: %s  Z: %s", NA_STR, NA_STR, NA_STR);
+
+    if (obj) {
+        if (auto nozzle_position = obj->get_nozzle_position()) {
+            pos_text = wxString::Format("X: %.2f  Y: %.2f  Z: %.2f",
+                                       nozzle_position->x(), nozzle_position->y(), nozzle_position->z());
+        }
+    }
+
+    m_nozzle_position_value->SetLabel(pos_text);
 }
 
 void StatusPanel::update_extruder_status(MachineObject* obj)
