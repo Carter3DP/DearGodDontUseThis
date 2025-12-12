@@ -3070,12 +3070,36 @@ int MachineObject::parse_json(std::string tunnel, std::string payload, bool key_
                      DevStorage::ParseV1_0(jj, m_storage);
 
                     if (!key_field_only) {
-                        if (jj.contains("home_flag")) { parse_home_flag(jj["home_flag"].get<int>());}
+                        if (jj.contains("home_flag")) { parse_home_flag(jj["home_flag"].get<int>());} 
 
                         /*the param is invalid in np for Yeshu*/
                         if (jj.contains("hw_switch_state")) {
                             hw_switch_state = jj["hw_switch_state"].get<int>();
                             m_extder_system->m_extders[MAIN_EXTRUDER_ID].m_ext_has_filament = hw_switch_state;
+                        }
+                        auto parse_axis_value = [](const json &value) -> std::optional<double> {
+                            if (value.is_number_float()) return value.get<double>();
+                            if (value.is_number_integer()) return static_cast<double>(value.get<int>());
+                            if (value.is_string() && !value.get<std::string>().empty()) return atof(value.get<std::string>().c_str());
+                            return std::nullopt;
+                        };
+
+                        std::optional<double> pos_x;
+                        std::optional<double> pos_y;
+                        std::optional<double> pos_z;
+
+                        if (jj.contains("pos") && jj["pos"].is_array() && jj["pos"].size() >= 3) {
+                            pos_x = parse_axis_value(jj["pos"][0]);
+                            pos_y = parse_axis_value(jj["pos"][1]);
+                            pos_z = parse_axis_value(jj["pos"][2]);
+                        }
+
+                        if (jj.contains("pos_x")) pos_x = parse_axis_value(jj["pos_x"]);
+                        if (jj.contains("pos_y")) pos_y = parse_axis_value(jj["pos_y"]);
+                        if (jj.contains("pos_z")) pos_z = parse_axis_value(jj["pos_z"]);
+
+                        if (pos_x && pos_y && pos_z) {
+                            set_nozzle_position(Vec3d(*pos_x, *pos_y, *pos_z));
                         }
                         if (jj.contains("mc_print_line_number")) {
                             if (jj["mc_print_line_number"].is_string() && !jj["mc_print_line_number"].is_null())
